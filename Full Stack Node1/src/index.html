@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Employee Management System</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        h1 {
+            text-align: center;
+            color: #333;
+        }
+        .form-section {
+            margin: 20px 0;
+            padding: 15px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+        input {
+            width: 200px;
+            padding: 8px;
+            margin: 5px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+        }
+        button {
+            padding: 10px 20px;
+            background: #007bff;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        button:hover {
+            background: #0056b3;
+        }
+        .employee-item {
+            padding: 10px;
+            margin: 5px 0;
+            background: #f8f9fa;
+            border-radius: 5px;
+            border-left: 4px solid #007bff;
+        }
+        .message {
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 4px;
+            text-align: center;
+        }
+        .success {
+            background: #d4edda;
+            color: #155724;
+        }
+        .error {
+            background: #f8d7da;
+            color: #721c24;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Employee Management System</h1>
+        
+        <div class="form-section">
+            <h3>Add Employee</h3>
+            <input type="text" id="empName" placeholder="Employee Name">
+            <input type="text" id="empId" placeholder="Employee ID">
+            <button onclick="addEmployee()">Add Employee</button>
+        </div>
+
+        <div class="form-section">
+            <h3>Remove Employee</h3>
+            <input type="text" id="removeId" placeholder="Employee ID to Remove">
+            <button onclick="removeEmployee()">Remove Employee</button>
+        </div>
+
+        <div id="message"></div>
+
+        <div class="form-section">
+            <h3>Employee List</h3>
+            <div id="employeeList"></div>
+        </div>
+    </div>
+
+    <script>
+        let employees = [
+            { name: 'Alice', id: 'E101' },
+            { name: 'Bob', id: 'E102' },
+            { name: 'Charlie', id: 'E103' }
+        ];
+
+        function showMessage(text, type) {
+            document.getElementById('message').innerHTML = 
+                `<div class="message ${type}">${text}</div>`;
+            setTimeout(() => {
+                document.getElementById('message').innerHTML = '';
+            }, 3000);
+        }
+
+        function displayEmployees() {
+            const list = document.getElementById('employeeList');
+            if (employees.length === 0) {
+                list.innerHTML = '<p>No employees found.</p>';
+            } else {
+                list.innerHTML = employees.map((emp, index) => 
+                    `<div class="employee-item">
+                        ${index + 1}. Name: ${emp.name}, ID: ${emp.id}
+                    </div>`
+                ).join('');
+            }
+        }
+
+        function addEmployee() {
+            const name = document.getElementById('empName').value.trim();
+            const id = document.getElementById('empId').value.trim();
+
+            if (!name || !id) {
+                showMessage('Please enter both name and ID.', 'error');
+                return;
+            }
+
+            if (employees.find(emp => emp.id === id)) {
+                showMessage(`Employee with ID ${id} already exists.`, 'error');
+                return;
+            }
+
+            employees.push({ name, id });
+            showMessage(`Employee ${name} (ID: ${id}) added successfully.`, 'success');
+            
+            document.getElementById('empName').value = '';
+            document.getElementById('empId').value = '';
+            displayEmployees();
+        }
+
+        function removeEmployee() {
+            const id = document.getElementById('removeId').value.trim();
+            
+            if (!id) {
+                showMessage('Please enter employee ID to remove.', 'error');
+                return;
+            }
+
+            const index = employees.findIndex(emp => emp.id === id);
+            
+            if (index === -1) {
+                showMessage(`Employee with ID ${id} not found.`, 'error');
+                return;
+            }
+
+            const removed = employees.splice(index, 1)[0];
+            showMessage(`Employee ${removed.name} (ID: ${id}) removed successfully.`, 'success');
+            
+            document.getElementById('removeId').value = '';
+            displayEmployees();
+        }
+
+        // Initial display
+        displayEmployees();
+    </script>
+</body>
+</html>
